@@ -365,7 +365,8 @@ $user = App\Models\User::getUserList();
                                     <th class="col-md-3">Item</th>
                                     <th class="col-md-3">Customer</th>
                                     <th class="col-md-3">Phone</th>
-                                    <th class="col-md-2">Date</th>
+                                    <th class="col-md-2">InvoiceDate</th>
+                                    <th class="col-md-2">DepartureDate</th>
                                     <th class="col-md-3">PaxName</th>
                                     <th class="col-md-3">Ref #</th>
                                     <th class="col-md-3">PNR</th>
@@ -755,6 +756,21 @@ $user = App\Models\User::getUserList();
                         return data;
                     }
                 },
+
+                 // DepartureDate column
+                { 
+                    "data": "DepartureDate",
+                    "render": function (data, type, row) {
+                        if (data) {
+                            var date = new Date(data);
+                            var day = ("0" + date.getDate()).slice(-2);
+                            var month = ("0" + (date.getMonth() + 1)).slice(-2);
+                            var year = date.getFullYear();
+                            return day + '/' + month + '/' + year;
+                        }
+                        return data;
+                    }
+            },
             { "data": "PaxName" },
             { "data": "RefNo" },
             { "data": "PNR" },

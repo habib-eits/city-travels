@@ -304,6 +304,10 @@
               </td>
               <td>
                 <input type="number" name="ItemTotal[]" id="total_{{$no}}" class=" form-control totalLinePrice changesNo" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" step="0.01" value="{{$value1->Total}}">
+                <input type="date" name="DepartureDate[]"
+                id="DepartureDate_{{ $no }}"
+                class="form-control"
+                value="{{ $value1->DepartureDate }}">
               </td>
             </tr>
 
@@ -504,7 +508,8 @@ $(".addmore").on('click',function(){
   html += '<td class="d-none"><input type="text" name="IPVAT[]" id="IPVAT_'+i+'" class="form-control  changesNo" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;"></td>';
   html += '<td><input type="text" name="TaxAmount[]" id="TaxAmount_'+i+'" class="form-control changesNo " autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;"></td>';
   html += '<td><input type="text" name="Discount[]" id="discount_'+i+'" class="form-control changesNo " autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;"></td>';
-  html += '<td><input type="text" name="ItemTotal[]" id="total_'+i+'" class="form-control totalLinePrice changesNo" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;"></td>';
+  html += '<td><input type="text" name="ItemTotal[]" id="total_'+i+'" class="form-control totalLinePrice changesNo" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;"><input type="date" name="DepartureDate[]" id="DepartureDate_' +
+                i + '" class="form-control"></td>';
  
 
 
@@ -914,6 +919,22 @@ $('#result').prepend('<img id="theImg" src="{{asset('assets/images/ajax.gif')}}"
   $('#invoice_form').on('submit', function(e) {
           e.preventDefault();
           const btn = $("#submitButton");
+
+          // --- Convert departure date to YYYY-MM-DD before sending ---
+          $('input[name="DepartureDate[]"]').each(function() {
+              let dateStr = $(this).val(); // could be dd/mm/yyyy or already YYYY-MM-DD
+              if (dateStr) {
+                  // If already in yyyy-mm-dd, do nothing
+                  if (!dateStr.includes('-')) {
+                      let parts = dateStr.split('/');
+                      if (parts.length === 3) {
+                          let formatted = parts[2] + '-' + parts[1] + '-' + parts[0]; // YYYY-MM-DD
+                          $(this).val(formatted);
+                      }
+                  }
+              }
+          });
+
           let formData = new FormData($("#invoice_form")[0]);
   
           // Validate form on the server side before uploading

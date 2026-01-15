@@ -1193,7 +1193,7 @@ try {
 
   public  function Invoice()
   {
-
+    
      session::put('menu', 'Invoice');
     $pagetitle = 'Invoice';
 
@@ -1721,8 +1721,21 @@ $log= DB::table('log')->insertGetId($logdata);
 
     $voucher_detail = DB::table('v_voucher_detail')->where('InvoiceNo',$id)->get();
 
+    $customerDeposits = DB::table('v_voucher_detail as vd')
+    ->join('v_voucher_master as vm', 'vd.VoucherMstID', '=', 'vm.VoucherMstID')
+    ->where('vd.InvoiceNo', $invoice_mst[0]->InvoiceMasterID)
+    ->where('vd.Debit', '>', 0)
+    ->select(
+        'vd.Date',
+        'vm.VoucherTypeName as PaymentMethod',
+        'vd.Debit as Amount'
+    )
+    ->orderBy('vd.Date', 'asc')
+    ->get();
+
+
     // Load the HTML view instead of generating PDF directly
-    $html = view('invoice_pdf', compact('balance', 'invoice_type', 'items', 'supplier', 'vhno', 'invoice_mst', 'invoice_det', 'company','voucher_detail'))->render();
+    $html = view('invoice_pdf', compact('balance', 'invoice_type', 'items', 'supplier', 'vhno', 'invoice_mst', 'invoice_det', 'company','voucher_detail','customerDeposits'))->render();
 
     return response()->json(['html' => $html], 200);
   }
@@ -1803,8 +1816,6 @@ $log= DB::table('log')->insertGetId($logdata);
 
   public  function InvoiceSave(request $request)
   {
-
-
 
     // Validate the form input
       $validator = Validator::make($request->all(), [
@@ -1933,6 +1944,7 @@ $log= DB::table('log')->insertGetId($logdata);
         'BranchID' => session::get('BranchID'),
         'VisaType' => $request->VisaType[$i],
         'PaxName' => $request->PaxName[$i],
+        'DepartureDate' => $request->DepartureDate[$i],
         'PNR' => $request->PNR[$i],
         'Sector' => $request->Sector[$i],
         'Fare' => $request->Fare[$i],
@@ -2386,7 +2398,7 @@ $log= DB::table('log')->insertGetId($logdata);
 
     public  function InvoiceEdit($id = null)
   {
- 
+  
     ///////////////////////USER RIGHT & CONTROL ///////////////////////////////////////////    
     $allow = check_role(session::get('UserID'), 'Invoice', 'Update');
     if ($allow[0]->Allow == 'N') {
@@ -2570,6 +2582,8 @@ $log= DB::table('log')->insertGetId($logdata);
         'SupplierID' => $request->SupplierID[$i],
         'VisaType' => $request->VisaType[$i],
         'PaxName' => $request->PaxName[$i],
+        'PaxName' => $request->PaxName[$i],
+        'DepartureDate' => $request->DepartureDate[$i],
         'PNR' => $request->PNR[$i],
         'Sector' => $request->Sector[$i],
         'Fare' => $request->Fare[$i],
@@ -3163,11 +3177,39 @@ $log= DB::table('log')->insertGetId($logdata);
 
     $voucher_detail = DB::table('v_voucher_detail')->where('InvoiceNo', $id)->get();
 
+    $customerDeposits = DB::table('v_voucher_detail as vd')
+    ->join('v_voucher_master as vm', 'vd.VoucherMstID', '=', 'vm.VoucherMstID')
+    ->where('vd.InvoiceNo', $invoice_mst[0]->InvoiceMasterID)
+    ->where('vd.Debit', '>', 0) 
+    ->select(
+        'vd.Date',
+        'vm.VoucherTypeName as PaymentMethod',
+        'vd.Debit as Amount'
+    )
+    ->orderBy('vd.Date', 'asc')
+    ->get();
+
+
     // return View ('invoice_pdf',compact('invoice_type','items','supplier','vhno','invoice_mst','invoice_det'));
 
     $filename = $invoice_mst[0]->InvoiceCode . '-' . $invoice_mst[0]->Date . '-PartyCode-' . $invoice_mst[0]->PartyID;
 
-    $pdf = PDF::loadView('invoice_pdf', compact('balance', 'invoice_type', 'items', 'supplier', 'vhno', 'invoice_mst', 'invoice_det', 'company','voucher_detail'));
+    //for testing purpose only
+
+    //  return view('invoice_pdf', compact(
+    //     'balance',
+    //     'invoice_type',
+    //     'items',
+    //     'supplier',
+    //     'vhno',
+    //     'invoice_mst',
+    //     'invoice_det',
+    //     'company',
+    //     'customerDeposits'
+    // ));
+
+
+    $pdf = PDF::loadView('invoice_pdf', compact('balance', 'invoice_type', 'items', 'supplier', 'vhno', 'invoice_mst', 'invoice_det', 'company','voucher_detail','customerDeposits'));
     $pdf->setpaper('A4', 'portiate');
 
     if ($download == 'download') {

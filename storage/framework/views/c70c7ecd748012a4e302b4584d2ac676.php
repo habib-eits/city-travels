@@ -1,5 +1,5 @@
 
-dfdf
+
 <?php $__env->startSection('title', 'Invoice'); ?>
 
 
@@ -372,6 +372,8 @@ dfdf
                                 class=" form-control totalLinePrice changesNo" autocomplete="off"
                                 onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;"
                                 step="0.01" placeholder="Total">
+                                <input type="date" name="DepartureDate[]"
+                                id="DepartureDate_1" class="form-control">
                             </td>
                           </tr>
 
@@ -547,7 +549,8 @@ var i = $('table tr').length;
         
         // html += '<td>tax</td>';
         // html += '<td>service</td>';
-        html += '<td><input type="text"  name="ItemTotal[]" id="total_' + i + '" class="form-control totalLinePrice changesNo" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" placeholder="Total"></td>';
+        html += '<td><input type="text"  name="ItemTotal[]" id="total_' + i + '" class="form-control totalLinePrice changesNo" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" placeholder="Total"><input type="date" name="DepartureDate[]" id="DepartureDate_' +
+                i + '" class="form-control"></td>';
         
 
 

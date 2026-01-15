@@ -237,6 +237,28 @@ $company = DB::table('company')->first();
         </tr>
     </table>
 
+    @if(count($customerDeposits) > 0)
+    <h4>Customer Deposits</h4>
+    <table width="100%" border="0" cellpadding="0" cellspacing="0" style="margin-bottom:10px;">
+        <tr style="color: white;">
+            <td style="width: 10%" align="left" height="25" bgcolor="#333333">#</td>
+            <td style="width: 30%" align="left" height="25" bgcolor="#333333">Date</td>
+            <td style="width: 40%" align="left" bgcolor="#333333">Payment Method</td>
+            <td style="width: 30%" align="center" bgcolor="#333333">Amount</td>
+        </tr>
+        @foreach($customerDeposits as $deposit)
+        <tr>
+            <td style="padding-top: 5px; padding-bottom: 5px;">{{ ++$key }}</td>
+            <td style="padding-top: 5px; padding-bottom: 5px;">{{ date('d-m-Y', strtotime($deposit->Date)) }}</td>
+            <td style="padding-top: 5px; padding-bottom: 5px;">{{ $deposit->PaymentMethod }}</td>
+            <td align="center" style="padding-top: 5px; padding-bottom: 5px;">{{ number_format($deposit->Amount, 2) }}</td>
+        </tr>
+        @endforeach
+    </table>
+    @endif
+
+
+
     <p>Notes</p>
     <p>Thanks for your business.</p>
     <hr noshade="noshade" />
